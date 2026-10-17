@@ -295,7 +295,7 @@ layer base {
   --wf-scaled-width: var(--_scalable-design-system---scaled-width);
   --wf-scaled-height: var(--_scalable-design-system---scaled-height);
 
-  --tw-spacing: calc(6 * var(--wf-px));
+  --tw-spacing: calc(8 * var(--wf-px));
 
   --wf-font-size-h1: var(--_scalable-design-system---text--h1);
   --wf-font-size-h2: var(--_scalable-design-system---text--h2);

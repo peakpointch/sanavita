@@ -27,10 +27,7 @@ export function MenuItem({ visibility = true, item, compact, scaled = false }: M
             <div className="flex min-w-0 items-start gap-2 font-semibold">
               <span className="min-w-0">{item.displayName}</span>
               {!isDrink(item) && item.isVegetarian && (
-                <span className="flex shrink-0 items-center gap-1 text-xs font-normal text-neutral">
-                  <VeggieIcon />
-                  {/* {!compact && "Vegetarisch"} */}
-                </span>
+                <VeggieIcon className="-mr-2 shrink-0 self-center text-sm leading-none font-normal text-neutral" />
               )}
             </div>
             {prices.length > 0 && (
