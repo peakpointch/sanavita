@@ -90,6 +90,15 @@
   --sidebar-accent-foreground: var(--neutral-700);
   --sidebar-border: var(--beige-200);
   --sidebar-ring: var(--brand-400);
+
+}
+
+:is(:root, :host):has(.wf:not(.is-scaled)) {
+  font-size: var(--_typography---font-size--regular);
+}
+
+:is(:root, :host):has(.wf.is-scaled) {
+  font-size: var(--wf-font-size-regular);
 }
 
 .dark {
@@ -255,6 +264,7 @@ layer base {
 
 .wf {
   font-family: var(--font-sans);
+  font-size: var(--_typography---font-size--regular);
 
   --wf-px: 1px;
   --wf-rem: 1rem;
@@ -288,6 +298,8 @@ layer base {
 }
 
 .wf.is-scaled {
+  font-size: var(--wf-font-size-regular);
+
   --wf-design-width: var(--_scalable-design-system---design-width);
   --wf-design-height: var(--_scalable-design-system---design-height);
   --wf-px: var(--_scalable-design-system---scaled-px);
