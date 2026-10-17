@@ -257,7 +257,7 @@ export function MenuCard({
           onClick={collapse.toggleExpanded}
           onKeyDown={collapse.handleHeaderKeyDown}
           className={cn(
-            "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6 p-5",
+            "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6 p-4 md:p-5 scaled:p-5",
             (collapse.contentVisible || animation.borderVisible) && "border-b border-beige-200",
             collapsible &&
               "group cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-400",
@@ -306,7 +306,7 @@ export function MenuCard({
         >
           <div
             className={cn(
-              "grid gap-10 p-5",
+              "grid gap-10 p-4 md:p-5 scaled:p-5",
               !collapsible && "h-full content-start overflow-y-auto",
             )}
           >
