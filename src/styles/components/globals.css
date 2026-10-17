@@ -2,6 +2,7 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant scaled (&:where(.wf.is-scaled, .wf.is-scaled *));
 
 :root,
 :host {
@@ -91,10 +92,20 @@
   --sidebar-border: var(--beige-200);
   --sidebar-ring: var(--brand-400);
 
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
 }
 
 :is(:root, :host):has(.wf:not(.is-scaled)) {
   font-size: var(--_typography---font-size--regular);
+  --breakpoint-sm: 480px;
+  --breakpoint-md: 668px;
+  --breakpoint-lg: 992px;
+  --breakpoint-xl: 1440px;
+  --breakpoint-2xl: 1920px;
 }
 
 :is(:root, :host):has(.wf.is-scaled) {
