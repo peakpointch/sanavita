@@ -1,0 +1,46 @@
+.swiper-component {
+  --swiper-theme-color: var(--brand-color--brand-400, currentColor);
+  --swiper-pagination-color: var(--brand-color--brand-400, currentColor);
+  --swiper-pagination-bullet-inactive-color: var(--neutral-color--beige-200, currentColor);
+  --swiper-pagination-bullet-inactive-opacity: 0.45;
+}
+
+.swiper-component .swiper-wrapper {
+  min-height: 1px;
+}
+
+.swiper-component__track,
+.swiper-component slot[name="slides"]::slotted(.swiper-component__track) {
+  box-sizing: content-box;
+  display: flex;
+  height: 100%;
+  min-width: 0;
+  position: relative;
+  transition-property: transform;
+  transition-timing-function: var(--swiper-wrapper-transition-timing-function, initial);
+  width: 100%;
+  z-index: 1;
+}
+
+.swiper-component__track > .swiper-slide {
+  box-sizing: border-box;
+  display: block;
+  flex-shrink: 0;
+  position: relative;
+  transition-property: transform;
+}
+
+.swiper-component__track--auto-height {
+  align-items: flex-start;
+  transition-property: transform, height;
+}
+
+.swiper-component__track--auto-height > .swiper-slide {
+  height: auto;
+}
+
+.swiper-component .swiper-pagination {
+  inset: auto;
+  margin-top: 1rem;
+  position: relative;
+}
