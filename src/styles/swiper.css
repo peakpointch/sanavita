@@ -1,39 +1,72 @@
-/*
-[data-swiper-space="8"] .swiper-slide:not(.placeholder-slide) {
-  margin-right: 0.5rem;
+.swiper[data-space-between="8"] {
+  --swiper-gap: 0.5rem;
 }
 
-[data-swiper-space="16"] .swiper-slide:not(.placeholder-slide) {
-  margin-right: 1rem;
+.swiper[data-space-between="16"] {
+  --swiper-gap: 1rem;
 }
 
-[data-swiper-space="20"] .swiper-slide:not(.placeholder-slide) {
-  margin-right: 1.25rem;
+.swiper[data-space-between="20"] {
+  --swiper-gap: 1.25rem;
 }
 
-[data-swiper-space="24"] .swiper-slide:not(.placeholder-slide) {
-  margin-right: 1.5rem;
+.swiper[data-space-between="24"] {
+  --swiper-gap: 1.5rem;
 }
 
-[data-swiper-space="32"] .swiper-slide:not(.placeholder-slide) {
-  margin-right: 2rem;
+.swiper[data-space-between="32"] {
+  --swiper-gap: 2rem;
 }
 
-[data-swiper-space="48"] .swiper-slide:not(.placeholder-slide) {
-  margin-right: 2rem;
-}
-*/
-html.wf-design-mode [data-swiper-slides-per-view="2"] .swiper-slide:not(.placeholder-slide) {
-  width: 50%;
+.swiper[data-space-between="48"] {
+  --swiper-gap: 2rem;
 }
 
-html.wf-design-mode [data-swiper-slides-per-view="3"] .swiper-slide:not(.placeholder-slide) {
-  width: 33.333%;
+.swiper[data-slides-per-view] {
+  --swiper-slides-per-view: 1;
+}
+
+.swiper[data-slides-per-view="2"] {
+  --swiper-slides-per-view: 2;
+}
+
+.swiper[data-slides-per-view="3"] {
+  --swiper-slides-per-view: 3;
+}
+
+.swiper[data-slides-per-view="4"] {
+  --swiper-slides-per-view: 4;
+}
+
+.swiper[data-slides-per-view="5"] {
+  --swiper-slides-per-view: 5;
+}
+
+.swiper[data-slides-per-view="6"] {
+  --swiper-slides-per-view: 6;
+}
+
+html.wf-design-mode .swiper .swiper-wrapper {
+  align-items: stretch !important;
+}
+
+html.wf-design-mode .swiper .w-dyn-item.swiper-slide:not(.placeholder-slide) {
+  margin-right: var(--swiper-gap);
+  height: 100% !important;
+  min-height: 0px;
+  flex-shrink: 0;
+  flex-grow: 1;
+  align-self: stretch;
+  -ms-flex-align: stretch;
+}
+
+html.wf-design-mode .swiper .swiper-slide:not(.placeholder-slide) {
+  width: calc((100% / var(--swiper-slides-per-view)) - (var(--swiper-gap) / 2));
 }
 
 @media screen and (max-width: 991px) {
   html.wf-design-mode
-    [data-swiper-slides-per-view]:not([data-swiper-slides-per-view="1"])
+    [data-slides-per-view]:not([data-slides-per-view="1"])
     .swiper-slide:not(.placeholder-slide) {
     width: 100% !important;
   }

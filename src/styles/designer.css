@@ -27,7 +27,3 @@ html.wf-design-mode [data-visibility="hidden"] {
   visibility: hidden;
   display: none;
 }
-
-html.wf-design-mode .w-dyn-item.swiper-slide {
-  margin-right: 1rem;
-}
