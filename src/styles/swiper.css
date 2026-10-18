@@ -50,14 +50,8 @@ html.wf-design-mode .swiper .swiper-wrapper {
   align-items: stretch !important;
 }
 
-html.wf-design-mode .swiper .w-dyn-item.swiper-slide:not(.placeholder-slide) {
+html.wf-design-mode .swiper .swiper-slide:not(.placeholder-slide) {
   margin-right: var(--swiper-gap);
-  height: 100% !important;
-  min-height: 0px;
-  flex-shrink: 0;
-  flex-grow: 1;
-  align-self: stretch;
-  -ms-flex-align: stretch;
 }
 
 html.wf-design-mode .swiper .swiper-slide:not(.placeholder-slide) {
