@@ -5,7 +5,7 @@ export interface PeakflowApp {
 
 export const app: PeakflowApp = {
   name: "sanavita",
-  version: "0.3.1",
+  version: "0.3.2",
 };
 
 export default app;

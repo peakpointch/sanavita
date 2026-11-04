@@ -25,7 +25,7 @@ export default defineConfig({
     {
       name: "website",
       modules: ["./dist/app.js"],
-      version: "0.3.0",
+      version: "0.3.2",
       pages: [
         "!/anmeldung-wohnen-mit-service",
         "!/admin",
@@ -43,7 +43,7 @@ export default defineConfig({
           version: "0.0.17",
         },
       ],
-      version: "0.3.0",
+      version: "0.3.2",
       pages: ["/anmeldung-wohnen-mit-service"],
     },
     {
