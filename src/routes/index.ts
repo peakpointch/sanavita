@@ -2,7 +2,6 @@ import { WFRoute } from "@xatom/core";
 import { peakflow, PdfEmbed, Script, Stylesheet, Payload } from "peakflow";
 import { initVimePlayer } from "peakflow/video";
 import app from "@/manifest.js";
-import { initCircleTabs } from "@/routes/jobs/circle-tabs.js";
 import { initBistroMenus } from "@/modules/menu";
 import { initWfVideo } from "@/modules/wfvideo";
 import { initApartmentRegistrationForm } from "@/modules/apartment-form";
@@ -10,6 +9,8 @@ import { initSozjobsList } from "@/modules/sozjobs/list";
 import { initJobItemPage } from "@/modules/sozjobs/job";
 import { initListFilter } from "@/modules/list-filter.js";
 import { initRoomRegistrationForm } from "@/modules/lindenpark-form.js";
+import { initTimeline } from "./zukunftswohnen/timeline.js";
+import { initCountDown } from "./zukunftswohnen/count-down.js";
 
 /**
  * WFRoute "/"
@@ -74,6 +75,12 @@ export const routes = async () => {
 
   new WFRoute("/aktuelles/(.*)").execute(async () => {
     peakflow.execute("dateflow", "inlinecms", "swiper");
+  });
+
+  new WFRoute("/sanierung(.*)").execute(async () => {
+    peakflow.execute("swiper");
+    initTimeline();
+    initCountDown();
   });
 
   new WFRoute("/dokumente").execute(() => {
