@@ -66,6 +66,15 @@
 }
 */
 
+[data-theme="media"] {
+  text-shadow: color-mix(in srgb, var(--color--neutral-900) 40%, transparent) 0px 0px 16px;
+
+  & :is(.button) {
+    text-shadow: none;
+    box-shadow: color-mix(in srgb, var(--color--neutral-900) 40%, transparent) 0px 0px 16px;
+  }
+}
+
 [background-color="dark"] {
   background-color: var(--color--neutral-800);
 }
