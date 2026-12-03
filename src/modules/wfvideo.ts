@@ -1,4 +1,4 @@
-import { Attribute, Attributes, Dataset, mergeOptions, Selector } from "peakflow";
+import { Attribute, Attributes, Dataset, mergeOptions, Selector, BaseComponent } from "peakflow";
 
 type PlayerElement = "component" | "video" | "controls" | "play-button" | "mute-button";
 
@@ -32,7 +32,7 @@ interface PlayerSettings {
   playsInline: boolean;
 }
 
-export class Player {
+export class Player extends BaseComponent<PlayerElement, PlayerSettings> {
   static defaultSettings: PlayerSettings = {
     id: null,
     autoplay: true,
@@ -43,11 +43,8 @@ export class Player {
 
   static readonly attr = playerDataset.attr;
 
-  public id: string;
-  public component: HTMLElement;
   public video: HTMLVideoElement;
   public controls: HTMLElement;
-  public settings: PlayerSettings;
 
   // Play button
   public playButton: HTMLElement;
@@ -60,10 +57,17 @@ export class Player {
   public unmuteState: HTMLElement;
 
   public constructor(component: HTMLElement, settings?: Partial<PlayerSettings>) {
-    this.component = component;
+    super(component, settings);
+
+    this.settings = mergeOptions(
+      Player.defaultSettings,
+      playerDataset.parse(this.component),
+      settings,
+    );
+
     this.video = this.select<HTMLVideoElement>("video");
 
-    if (!this.component || !this.video) {
+    if (!this.video) {
       throw new Error(
         "Failed to initialize player due to missing elements. Check your attribute tagging",
       );
@@ -72,14 +76,6 @@ export class Player {
     this.controls = this.select<HTMLElement>("controls", true);
     this.playButton = this.select("play-button", true);
     this.muteButton = this.select("mute-button", true);
-
-    this.settings = mergeOptions(
-      Player.defaultSettings,
-      playerDataset.parse(this.component),
-      settings,
-    );
-
-    this.id = this.settings.id;
 
     // Set video properties based on attributes
     this.video.autoplay = false;
@@ -124,30 +120,6 @@ export class Player {
   );
   public static readonly select = Selector.select<PlayerElement>(this.selector);
   public static readonly selectAll = Selector.selectAll<PlayerElement>(this.selector);
-
-  public selector(element: PlayerElement, global: boolean = false): string {
-    return global ? Player.selector(element, this.id) : Player.selector(element);
-  }
-
-  public select<T extends Element = HTMLElement>(
-    element: PlayerElement,
-    global: boolean = false,
-  ): T {
-    const selector = this.selector(element, global);
-    return (
-      global ? document.querySelector(selector) : this.component.querySelector(selector)
-    ) as T;
-  }
-
-  public selectAll<T extends Element = HTMLElement>(
-    element: PlayerElement,
-    global: boolean = false,
-  ): NodeListOf<T> {
-    const selector = this.selector(element, global);
-    return (
-      global ? document.querySelectorAll(selector) : this.component.querySelectorAll(selector)
-    ) as NodeListOf<T>;
-  }
 
   public initEventListeners() {
     this.video.addEventListener("pause", this.showControls.bind(this));
