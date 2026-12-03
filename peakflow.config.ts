@@ -25,7 +25,7 @@ export default defineConfig({
     {
       name: "website",
       modules: ["./dist/app.js"],
-      version: "0.3.2",
+      version: "0.4.0",
       pages: [
         "!/anmeldung-wohnen-mit-service",
         "!/admin",
@@ -43,7 +43,7 @@ export default defineConfig({
           version: "0.0.17",
         },
       ],
-      version: "0.3.2",
+      version: "0.4.0",
       pages: ["/anmeldung-wohnen-mit-service"],
     },
     {
@@ -55,14 +55,14 @@ export default defineConfig({
     {
       name: "screen",
       modules: ["./dist/screen.js"],
-      version: "0.3.0",
+      version: "0.4.0",
       pages: ["/screen/**/*"],
     },
     {
       name: "tv",
       skip: false,
       modules: ["./dist/tv.js"],
-      version: "0.2.0-beta.2",
+      version: "0.4.0",
       pages: ["/tv/**/*"],
     },
   ],
