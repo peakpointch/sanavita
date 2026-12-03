@@ -1,6 +1,6 @@
 import { onReady, WFRoute } from "@xatom/core";
 import { Slider, dateflow, inlineCms } from "peakflow";
-import { initWfVideo } from "./modules/wfvideo";
+import { Player } from "./modules/wfvideo";
 import {
   autoRefresh,
   AutoRefreshContext,
@@ -79,7 +79,7 @@ function initCmsRefresh(opts?: { enabled: boolean }): void {
     },
     afterRefresh: ({ doc }) => {
       initTVAutoScroll({ doc });
-      initWfVideo(doc);
+      Player.initAll(doc);
     },
   });
 
@@ -183,7 +183,7 @@ function initTVDOM(doc: Document): Document {
     modules: [Autoplay, Manipulation],
   });
 
-  initWfVideo(doc);
+  Player.initAll(doc);
 
   initTVAutoScroll({ doc });
 

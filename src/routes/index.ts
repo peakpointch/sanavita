@@ -3,7 +3,7 @@ import { peakflow, PdfEmbed, Script, Stylesheet, Payload } from "peakflow";
 import { initVimePlayer } from "peakflow/video";
 import app from "@/manifest.js";
 import { initBistroMenus } from "@/modules/menu";
-import { initWfVideo } from "@/modules/wfvideo";
+import { Player } from "@/modules/wfvideo";
 import { initApartmentRegistrationForm } from "@/modules/apartment-form";
 import { initSozjobsList } from "@/modules/sozjobs/list";
 import { initJobItemPage } from "@/modules/sozjobs/job";
@@ -17,7 +17,7 @@ import { initCountDown } from "./zukunftswohnen/count-down.js";
  */
 export const routes = async () => {
   new WFRoute("/").execute(() => {
-    initWfVideo();
+    Player.initAll();
     peakflow.execute("inlinecms", "swiper", "dateflow");
   });
 

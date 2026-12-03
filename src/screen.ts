@@ -1,6 +1,6 @@
 import { onReady, WFRoute } from "@xatom/core";
 import { initDigitalSignage } from "./modules/screen/home";
-import { initWfVideo } from "./modules/wfvideo";
+import { Player } from "./modules/wfvideo";
 import { peakflow, Dataset } from "peakflow";
 
 onReady(() => {
@@ -40,6 +40,6 @@ onReady(() => {
   });
 
   handleRoute("/screen/video-home", () => {
-    initWfVideo(document);
+    Player.initAll(document);
   });
 });

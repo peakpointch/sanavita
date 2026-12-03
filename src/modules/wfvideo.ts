@@ -1,96 +1,219 @@
-// COMPONENT
-const VIDEO_COMPONENT_SELECTOR = "[data-player-component]";
+import { Attribute, Attributes, Dataset, mergeOptions, Selector } from "peakflow";
 
-// ELEMENTS
-const VIDEO_SELECTOR = "[data-player-video]";
-const CONTROLS_SELECTOR = '[data-player-element="controls"]';
-const PLAY_BUTTON_SELECTOR = '[data-player-button="play"]';
-const MUTE_BUTTON_SELECTOR = '[data-player-button="mute"]';
+type PlayerElement = "component" | "video" | "controls" | "play-button" | "mute-button";
 
-export function createVideoComponent(component: HTMLElement) {
-  const videoElement = component.querySelector<HTMLVideoElement>(VIDEO_SELECTOR);
-  const controls = component.querySelector<HTMLElement>(CONTROLS_SELECTOR);
-  const playButton = component.querySelector(PLAY_BUTTON_SELECTOR);
-  const muteButton = component.querySelector(MUTE_BUTTON_SELECTOR);
+type PlayerState = "muted" | "unmuted" | "playing" | "paused";
 
-  // Get autoplay and muted attributes from the video element
-  const isAutoplay = JSON.parse(videoElement.dataset.playerAutoplay);
-  const isMuted = JSON.parse(videoElement.dataset.playerMuted);
+interface PlayerAttributes extends Attributes<string, string> {
+  id: Attribute<"data-player-id", string>;
+  element: Attribute<"data-player-element", PlayerElement>;
+  buttonState: Attribute<"data-player-button-state", PlayerState>;
+  autoplay: Attribute<"data-player-autoplay", boolean>;
+  playsInline: Attribute<"data-player-plays-inline", boolean>;
+  muted: Attribute<"data-player-muted", boolean>;
+  loop: Attribute<"data-player-loop", boolean>;
+}
 
-  // Set video properties based on attributes
-  videoElement.autoplay = false;
-  videoElement.removeAttribute("autoplay");
-  videoElement.loop = true;
-  videoElement.muted = isMuted; // Initialize mute state based on data attribute
-  if (isAutoplay) {
-    videoElement.play(); // Only autoplay if the attribute is true
+const playerDataset = Dataset.define<PlayerAttributes>({
+  id: "data-player-id",
+  element: "data-player-element",
+  buttonState: "data-player-button-state",
+  autoplay: "data-player-autoplay",
+  playsInline: "data-player-plays-inline",
+  muted: "data-player-muted",
+  loop: "data-player-loop",
+});
+
+interface PlayerSettings {
+  id: string;
+  autoplay: boolean;
+  loop: boolean;
+  muted: boolean;
+  playsInline: boolean;
+}
+
+export class Player {
+  static defaultSettings: PlayerSettings = {
+    id: null,
+    autoplay: true,
+    loop: true,
+    muted: true,
+    playsInline: false,
+  };
+
+  static readonly attr = playerDataset.attr;
+
+  public id: string;
+  public component: HTMLElement;
+  public video: HTMLVideoElement;
+  public controls: HTMLElement;
+  public settings: PlayerSettings;
+
+  // Play button
+  public playButton: HTMLElement;
+  public pauseState: HTMLElement;
+  public playState: HTMLElement;
+
+  // Mute button
+  public muteButton: HTMLElement;
+  public muteState: HTMLElement;
+  public unmuteState: HTMLElement;
+
+  public constructor(component: HTMLElement, settings?: Partial<PlayerSettings>) {
+    this.component = component;
+    this.video = this.select<HTMLVideoElement>("video");
+
+    if (!this.component || !this.video) {
+      throw new Error(
+        "Failed to initialize player due to missing elements. Check your attribute tagging",
+      );
+    }
+
+    this.controls = this.select<HTMLElement>("controls", true);
+    this.playButton = this.select("play-button", true);
+    this.muteButton = this.select("mute-button", true);
+
+    this.settings = mergeOptions(
+      Player.defaultSettings,
+      playerDataset.parse(this.component),
+      settings,
+    );
+
+    this.id = this.settings.id;
+
+    // Set video properties based on attributes
+    this.video.autoplay = false;
+    this.video.removeAttribute("autoplay");
+    this.video.loop = this.settings.loop;
+    this.video.muted = this.settings.muted; // Initialize mute state based on data attribute
+    this.video.playsInline = this.settings.playsInline;
+
+    if (this.settings.autoplay) {
+      this.video.play(); // Only autoplay if the attribute is true
+    }
+
+    const stateSelector = Selector.attr<PlayerState>(Player.attr.buttonState);
+
+    if (this.playButton) {
+      this.pauseState = this.playButton.querySelector(stateSelector("playing"));
+      this.playState = this.playButton.querySelector(stateSelector("paused"));
+    }
+
+    if (this.muteButton) {
+      this.muteState = this.muteButton.querySelector(stateSelector("unmuted"));
+      this.unmuteState = this.muteButton.querySelector(stateSelector("muted"));
+    }
+
+    this.initEventListeners();
   }
 
-  function showControls() {
-    controls ? (controls.style.opacity = "1") : null;
+  public static initAll(doc: Document | Element = document) {
+    const components = doc.querySelectorAll<HTMLElement>(Player.selector("component"));
+
+    components.forEach((component) => {
+      const player = new Player(component);
+      // Show controls initially when video is paused or hasn't started yet
+      player.showControls();
+    });
   }
-  function hideControls() {
-    controls ? (controls.style.opacity = "0") : null;
+
+  protected static readonly attributeSelector = Selector.attr<PlayerElement>(this.attr.element);
+  public static readonly selector = Selector.instance<PlayerElement>(
+    this.attributeSelector,
+    this.attr,
+  );
+  public static readonly select = Selector.select<PlayerElement>(this.selector);
+  public static readonly selectAll = Selector.selectAll<PlayerElement>(this.selector);
+
+  public selector(element: PlayerElement, global: boolean = false): string {
+    return global ? Player.selector(element, this.id) : Player.selector(element);
+  }
+
+  public select<T extends Element = HTMLElement>(
+    element: PlayerElement,
+    global: boolean = false,
+  ): T {
+    const selector = this.selector(element, global);
+    return (
+      global ? document.querySelector(selector) : this.component.querySelector(selector)
+    ) as T;
+  }
+
+  public selectAll<T extends Element = HTMLElement>(
+    element: PlayerElement,
+    global: boolean = false,
+  ): NodeListOf<T> {
+    const selector = this.selector(element, global);
+    return (
+      global ? document.querySelectorAll(selector) : this.component.querySelectorAll(selector)
+    ) as NodeListOf<T>;
+  }
+
+  public initEventListeners() {
+    this.video.addEventListener("pause", this.showControls.bind(this));
+
+    // Add event listener for mouse events to show/hide controls
+    this.component.addEventListener("mouseenter", this.showControls.bind(this)); // Show controls on hover
+    this.component.addEventListener("mouseleave", () => {
+      if (!this.video.paused) {
+        this.hideControls(); // Hide controls only if the video is playing
+      }
+    });
+
+    // Add event listeners
+    this.playButton?.addEventListener("click", this.togglePlay.bind(this));
+    this.muteButton?.addEventListener("click", this.toggleMute.bind(this));
+  }
+
+  public showControls() {
+    this.controls ? (this.controls.style.opacity = "1") : null;
+  }
+
+  public hideControls() {
+    this.controls ? (this.controls.style.opacity = "0") : null;
+  }
+
+  public play() {
+    this.video.play();
+    this.playState.classList.add("hide"); // Hide play button
+    this.pauseState.classList.remove("hide"); // Show pause button
+  }
+
+  public pause() {
+    this.video.pause();
+    this.playState.classList.remove("hide"); // Show play button
+    this.pauseState.classList.add("hide"); // Hide pause button
+    this.showControls();
   }
 
   // Function to toggle play/pause
-  function togglePlay() {
-    const pauseState = playButton.querySelector('[data-player-button-state="pause"]');
-    const playState = playButton.querySelector('[data-player-button-state="play"]');
-
+  public togglePlay() {
     // Toggle video play/pause
-    if (videoElement.paused) {
-      videoElement.play();
-      playState.classList.add("hide"); // Hide play button
-      pauseState.classList.remove("hide"); // Show pause button
+    if (this.video.paused) {
+      this.play();
     } else {
-      videoElement.pause();
-      playState.classList.remove("hide"); // Show play button
-      pauseState.classList.add("hide"); // Hide pause button
-      showControls();
+      this.pause();
     }
   }
 
-  function toggleMute() {
-    console.log("MUTE BUTTON PRESSED");
+  public mute() {
+    this.video.muted = true;
+    this.muteState.classList.add("hide");
+    this.unmuteState.classList.remove("hide");
+  }
 
-    const muteState = muteButton.querySelector('[data-player-button-state="unmuted"]');
-    const unmuteState = muteButton.querySelector('[data-player-button-state="muted"]');
+  public unmute() {
+    this.video.muted = false;
+    this.muteState.classList.remove("hide");
+    this.unmuteState.classList.add("hide");
+  }
 
+  public toggleMute() {
     // Toggle video mute/unmute
-    if (videoElement.muted) {
-      videoElement.muted = false;
-      muteState.classList.remove("hide");
-      unmuteState.classList.add("hide");
+    if (this.video.muted) {
+      this.unmute();
     } else {
-      videoElement.muted = true;
-      muteState.classList.add("hide");
-      unmuteState.classList.remove("hide");
+      this.mute();
     }
   }
-
-  // Show controls initially when video is paused or hasn't started yet
-  showControls();
-
-  videoElement.addEventListener("pause", showControls);
-
-  // Add event listener for mouse events to show/hide controls
-  component.addEventListener("mouseenter", showControls); // Show controls on hover
-  component.addEventListener("mouseleave", () => {
-    if (!videoElement.paused) {
-      hideControls(); // Hide controls only if the video is playing
-    }
-  });
-
-  // Add event listeners
-  playButton?.addEventListener("click", togglePlay);
-  muteButton?.addEventListener("click", toggleMute);
-}
-
-export function initWfVideo(doc: Document | Element = document) {
-  const components = doc.querySelectorAll<HTMLElement>(VIDEO_COMPONENT_SELECTOR);
-
-  components.forEach((component) => {
-    createVideoComponent(component);
-  });
 }
